@@ -65,3 +65,33 @@ public class ShellRunner {
         return CompleteOutput;
     }
 }
+
+=============
+Exception in thread "main" com.jcraft.jsch.JSchException: failed to send channel request
+To resolve above 
+//Goto /etc/ssh/sshd_config
+Comment rest other : # override default of no subsystems
+update to : Subsystem	sftp	internal-sftp
+public void sendFileToLinuxDevBoxOnly(String host,String uname,String pwd,String fileToPush,String linuxDestination) throws IOException, JSchException, SftpException {
+
+        String CompleteOutput = "";
+        Session session = JcraftSession.getJcraftSession(host, uname, pwd);
+        session.connect();
+
+        Channel channel = session.openChannel("sftp");
+        channel.connect();
+
+        String copyFrom = fileToPush;
+        String copyTo = linuxDestination;
+
+        //ChannelDirectTCPIP channelDirectTCPIP=(ChannelDirectTCPIP) channel;
+        //channelDirectTCPIP.setOutputStream();
+        ChannelSftp sftpChannel = (ChannelSftp) channel;
+        sftpChannel.put(copyFrom,copyTo);
+
+
+        System.out.println("Exit Status for file push" +sftpChannel.getExitStatus());
+        sftpChannel.exit();
+
+
+    }
